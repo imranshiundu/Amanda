@@ -1,0 +1,10 @@
+# Create requirements.txt
+cat > requirements.txt << 'EOF'
+python-telegram-bot==20.3
+psutil==7.1.0
+requests==2.31.0
+python-magic==0.4.27
+EOF
+
+# Install all requirements
+pip install -r requirements.txt

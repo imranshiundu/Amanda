@@ -1,0 +1,55 @@
+[Unit]
+Description=Amanda The Cleaner Bot - Intelligent File Organization Service
+Documentation=https://github.com/yourusername/amanda-cleaner
+Wants=network-online.target
+After=network-online.target
+After=multi-user.target
+ConditionPathExists=/home/%i/amanda/config.json
+
+[Service]
+# Basic service configuration
+Type=simple
+User=%i
+Group=%i
+WorkingDirectory=/home/%i/amanda
+ExecStart=/usr/bin/python3 /home/%i/amanda/amanda.py
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Security and isolation
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/home/%i/amanda /home/%i/Downloads /home/%i/Desktop /home/%i/Documents
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+
+# Resource management
+MemoryMax=512M
+CPUQuota=100%
+IOWeight=100
+Nice=10
+
+# Restart and failure handling
+Restart=on-failure
+RestartSec=10s
+StartLimitInterval=300
+StartLimitBurst=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=amanda-cleaner
+
+# Environment
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+Environment=PYTHONPATH=/home/%i/amanda
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
